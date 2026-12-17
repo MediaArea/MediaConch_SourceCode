@@ -160,6 +160,7 @@ HEADERS          += ../../Source/Common/MediaConchLib.h \
                     ../../Source/Common/PluginFileLog.h \
                     ../../Source/Common/WatchFoldersManager.h \
                     ../../Source/Checker/Checker.h \
+                    ../../Source/Checker/RenamedValues.h \
                     ../../Source/Checker/Path.h \
                     ../../Source/IMSC1/IMSC1Plugin.h \
                     ../../Source/ThirdParty/tfsxml/tfsxml.h \
