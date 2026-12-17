@@ -23,8 +23,6 @@ Encoded_Application_CompanyName;;FromStats;
 Encoded_Application_Name;;FromStats;
 Encoded_Application_Version;Text:Encoded_Application_Name;FromStats;
 Encoded_Library_CompanyName;;FromStats;
-Encoded_Library_Name;;FromStats;
-Encoded_Library_Version;Text:Encoded_Library_Name;FromStats;
 Language;;FromStats;
 Language_More;;FromStats;
 Disabled;;FromStats;
