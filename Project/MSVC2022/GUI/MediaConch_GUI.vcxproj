@@ -329,6 +329,7 @@
     <ClInclude Include="..\..\..\Source\Common\Xslt.h" />
     <ClInclude Include="..\..\..\Source\Common\XsltPolicy.h" />
     <ClInclude Include="..\..\..\Source\Checker\Checker.h" />
+    <ClInclude Include="..\..\..\Source\Checker\RenamedValues.h" />
     <ClInclude Include="..\..\..\Source\Checker\Path.h" />
     <ClInclude Include="..\..\..\Source\IMSC1\IMSC1Plugin.h" />
     <ClInclude Include="..\..\..\Source\GUI\Qt\checkerwindow.h" />

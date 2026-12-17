@@ -13,6 +13,7 @@
 //---------------------------------------------------------------------------
 #include "Common/Version.h"
 #include "Checker.h"
+#include "RenamedValues.h"
 
 #include <functional>
 #include <algorithm>
@@ -651,6 +652,14 @@ PolicyChecker::RuleElement* PolicyChecker::parse_rule(tfsxml_string& tfsxml_priv
         }
     }
 
+    finalize_rule(rule);
+
+    return rule;
+}
+
+//---------------------------------------------------------------------------
+void PolicyChecker::finalize_rule(RuleElement* rule)
+{
     // Check for presence of _StringX, TimeCode* or _Total element in policy
     size_t index=rule->field.find_last_not_of("0123456789");
     if ((index!=std::string::npos && index>=6 && rule->field.substr(index-6, 7)=="_String") || rule->field.find("TimeCode")==0 || (rule->field.size()>=6 && rule->field.rfind("_Total")==rule->field.size()-6))
@@ -673,8 +682,46 @@ PolicyChecker::RuleElement* PolicyChecker::parse_rule(tfsxml_string& tfsxml_priv
     }
 
     rules.push_back(rule);
+}
 
-    return rule;
+//---------------------------------------------------------------------------
+// Values renamed by MediaInfoLib: the rule is replaced by a policy testing
+// the old and new values (see RenamedValues.h)
+PolicyChecker::Element* PolicyChecker::expand_renamed_values(RuleElement* rule)
+{
+    std::vector<std::pair<std::string, std::string> > values;
+    if (!get_renamed_values(rule->tracktype, rule->field, rule->operand, rule->requested, rule->source!=NULL, values))
+        return rule;
+
+    PolicyElement* policy=new PolicyElement();
+    policy->name=rule->name;
+    if (policy->name.empty())
+        policy->name=(rule->scope.empty() ? (rule->tracktype + "/") : (rule->scope + " ")) + rule->field + (rule->operand=="=" ? " is " : " is not ") + rule->requested;
+    policy->type=rule->operand=="=" ? "or" : "and";
+    policy->level=rule->level;
+
+    for (size_t pos=0; pos<values.size(); pos++)
+    {
+        RuleElement* child=new RuleElement();
+        child->scope=rule->scope;
+        child->level=rule->level;
+        child->field=values[pos].first;
+        child->tracktype=rule->tracktype;
+        child->occurrence=rule->occurrence;
+        child->operand=rule->operand;
+        child->requested=values[pos].second;
+        child->name=(child->scope.empty() ? (child->tracktype + "/") : (child->scope + " ")) + child->field + (child->operand=="=" ? " is " : " is not ") + child->requested;
+        finalize_rule(child);
+        policy->children.push_back(child);
+    }
+
+    // The original rule is no more used
+    std::vector<RuleElement*>::iterator it=std::find(rules.begin(), rules.end(), rule);
+    if (it!=rules.end())
+        rules.erase(it);
+    delete rule;
+
+    return policy;
 }
 
 //---------------------------------------------------------------------------
@@ -716,7 +763,7 @@ PolicyChecker::PolicyElement* PolicyChecker::parse_policy(tfsxml_string& tfsxml_
             else if (!tfsxml_strcmp_charp(result, "policy"))
                 policy->children.push_back(parse_policy(tfsxml_priv));
             else if (!tfsxml_strcmp_charp(result, "rule"))
-                policy->children.push_back(parse_rule(tfsxml_priv));
+                policy->children.push_back(expand_renamed_values(parse_rule(tfsxml_priv)));
         }
     }
 
