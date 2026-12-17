@@ -11,7 +11,7 @@ FrameRate_Num;;FromList;29970 / 30000 / 59940 / 60000
 FrameRate_Den;;FromList;1000 / 1001
 TimeCode_FirstFrame;;FromList;"00:00:00:000 / 00:00:00;000 / 01:00:00:000 / 01:00:00;000"
 TimeCode_Settings;;FromStats;
-TimeCode_Striped;;FromStats;
+TimeCode_Stripped;;FromStats;
 Language;;FromStats;
 Language_More;;FromStats;
 Disabled;;FromStats;
