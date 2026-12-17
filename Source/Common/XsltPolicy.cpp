@@ -15,6 +15,7 @@
 #include "Policy.h"
 #include "XsltPolicy.h"
 #include "Xslt.h"
+#include "Checker/RenamedValues.h"
 #include <iostream>
 #include <sstream>
 #include <string.h>
@@ -195,13 +196,13 @@ void XsltPolicyRule::create_default_name(std::string& name)
 //***************************************************************************
 
 //---------------------------------------------------------------------------
-XsltPolicy::XsltPolicy(Policies *p, bool no_https) : Policy(p, Policies::POLICY_XSLT, no_https), XsltPolicyNode()
+XsltPolicy::XsltPolicy(Policies *p, bool no_https) : Policy(p, Policies::POLICY_XSLT, no_https), XsltPolicyNode(), normalize_for_check(false)
 {
     kind = XSLT_POLICY_POLICY;
 }
 
 //---------------------------------------------------------------------------
-XsltPolicy::XsltPolicy(const XsltPolicy* s) : Policy(s), XsltPolicyNode(s)
+XsltPolicy::XsltPolicy(const XsltPolicy* s) : Policy(s), XsltPolicyNode(s), normalize_for_check(false)
 {
     type = Policies::POLICY_XSLT;
 
@@ -224,7 +225,7 @@ XsltPolicy::XsltPolicy(const XsltPolicy* s) : Policy(s), XsltPolicyNode(s)
 }
 
 //---------------------------------------------------------------------------
-XsltPolicy::XsltPolicy(const XsltPolicy& s, bool is_system) : Policy(s), XsltPolicyNode(s)
+XsltPolicy::XsltPolicy(const XsltPolicy& s, bool is_system) : Policy(s), XsltPolicyNode(s), normalize_for_check(false)
 {
     if (&s == this)
         return;
@@ -264,7 +265,7 @@ XsltPolicy::~XsltPolicy()
 //---------------------------------------------------------------------------
 int XsltPolicy::get_final_xslt(std::string& xslt, const std::map<std::string, std::string>& opts)
 {
-    if (dump_schema(xslt) < 0)
+    if (dump_schema_for_check(xslt) < 0)
         return -1;
 
     if (policies->transform_with_xslt_memory(xslt, policy_transform_xml, opts, xslt) < 0)
@@ -273,6 +274,15 @@ int XsltPolicy::get_final_xslt(std::string& xslt, const std::map<std::string, st
     replace_aliasxsl_in_policy(xslt);
     replace_xlmns_in_policy(xslt);
     return 0;
+}
+
+//---------------------------------------------------------------------------
+int XsltPolicy::dump_schema_for_check(std::string& data)
+{
+    normalize_for_check = true;
+    int ret = dump_schema(data);
+    normalize_for_check = false;
+    return ret;
 }
 
 //***************************************************************************
@@ -742,6 +752,62 @@ int XsltPolicy::create_node_rule_child(xmlNodePtr& node, XsltPolicyRule *current
 }
 
 //---------------------------------------------------------------------------
+int XsltPolicy::create_node_rule_child_for_check(xmlNodePtr& node, XsltPolicyRule *current)
+{
+    // Values renamed by MediaInfoLib (see RenamedValues.h)
+    std::vector<std::pair<std::string, std::string> > values;
+    if (!get_renamed_values(current->track_type, current->field, current->ope, current->value, current->source!=NULL, values))
+        return create_node_rule_child(node, current);
+
+    std::string name = current->node_name;
+    if (name.empty())
+        current->create_default_name(name);
+
+    node = xmlNewNode(NULL, (const xmlChar*)"policy");
+    if (!node)
+    {
+        error = "Cannot create the rule children";
+        return -1;
+    }
+    xmlNewProp(node, (const xmlChar *)"type", (const xmlChar *)(current->ope == "=" ? "or" : "and"));
+    xmlNewProp(node, (const xmlChar *)"name", (const xmlChar *)name.c_str());
+    if (current->level.size())
+        xmlNewProp(node, (const xmlChar *)"level", (const xmlChar *)current->level.c_str());
+
+    for (size_t i = 0; i < values.size(); ++i)
+    {
+        XsltPolicyRule rule;
+        rule.ope        = current->ope;
+        rule.track_type = current->track_type;
+        rule.field      = values[i].first;
+        rule.scope      = current->scope;
+        rule.level      = current->level;
+        rule.occurrence = current->occurrence;
+        rule.value      = values[i].second;
+        rule.create_default_name(rule.node_name);
+
+        xmlNodePtr child = NULL;
+        if (create_node_rule_child(child, &rule) < 0)
+        {
+            xmlFreeNode(node);
+            node = NULL;
+            return -1;
+        }
+
+        if (!xmlAddChild(node, child))
+        {
+            xmlFreeNode(child);
+            xmlFreeNode(node);
+            node = NULL;
+            error = "Cannot add child to policy children";
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+//---------------------------------------------------------------------------
 int XsltPolicy::write_nodes_children(xmlNodePtr node, XsltPolicy *current)
 {
     for (size_t i = 0; i < current->nodes.size(); ++i)
@@ -753,6 +819,11 @@ int XsltPolicy::write_nodes_children(xmlNodePtr node, XsltPolicy *current)
         if (current->nodes[i]->kind == XSLT_POLICY_POLICY)
         {
             if (create_node_policy_child(new_node, (XsltPolicy*)current->nodes[i]))
+                return -1;
+        }
+        else if (normalize_for_check)
+        {
+            if (create_node_rule_child_for_check(new_node, (XsltPolicyRule*)current->nodes[i]))
                 return -1;
         }
         else
