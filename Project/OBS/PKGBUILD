@@ -8,8 +8,8 @@ pkgrel=1
 pkgdesc="Implementation checker and policy checker for video and audio files"
 url="http://MediaArea.net/MediaConch"
 license=('BSD-2-Clause')
-source=(${pkgname}_${pkgver}.orig.tar.xz)
-md5sums=('00000000000000000000000000000000')
+source=(${pkgname}_${pkgver}.tar.xz)
+sha256sums=('SKIP')
 arch=('i686' 'x86_64')
 
 # Buildtime dependencies for all packages need to be listed here

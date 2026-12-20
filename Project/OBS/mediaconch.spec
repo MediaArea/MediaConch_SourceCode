@@ -44,7 +44,7 @@ Group:          Applications/Multimedia
 License:        BSD-2-Clause
 URL:            http://MediaArea.net/MediaConch
 Packager:       MediaArea.net SARL <info@mediaarea.net>
-Source0:        %{name}_%{version}.tar.gz
+Source0:        %{name}_%{version}.tar.xz
 
 Requires:       %{libzen_name}%{?_isa} >= %{libzen_version}
 Requires:       %{libmediainfo_name}%{?_isa} >= %{libmediainfo_version}
@@ -455,7 +455,5 @@ fi
 %endif # GUI
 
 %changelog
-* Mon May 25 2015 MediaArea.net SARL <info@mediaarea.net> - %{mediaconch_version}
-- See History.txt for more info and real dates
 
 # Contributor: Vascom, vascom2@gmail.com"
