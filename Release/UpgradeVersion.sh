@@ -111,10 +111,7 @@ mediaconch_pkgbuild="${release_directory}/../Project/OBS/PKGBUILD"
 sed -i "s/^pkgver=[0-9.-]\+/pkgver=${version_new}/" "${mediaconch_pkgbuild}"
 
 #-----------------------------------------------------------------------
-# Processing AppImage and Snap versions
-appimage_recipe="${release_directory}/../Project/AppImage/Recipe.sh"
-sed -i "s/^VERSION=[0-9.-]\+/VERSION=${version_new}/" "${appimage_recipe}"
-
+# Processing Snap versions
 for snapcraft in \
     "${release_directory}/../Project/Snap/mediaconch/snapcraft.yaml" \
     "${release_directory}/../Project/Snap/mediaconch-server/snapcraft.yaml" \

@@ -215,7 +215,7 @@ pushd "${temp_directory}"
             rm -f Project/GNU/mediaconch.dsc Project/GNU/mediaconch.spec Project/GNU/PKGBUILD
             rm -rf Project/OBS
             rm -rf Project/MSVC2022
-            rm -rf Project/Flatpak Project/Snap Project/AppImage
+            rm -rf Project/Flatpak Project/Snap
             rm -rf Source/GUI Source/CLI Source/Install
 
             # Autotools
