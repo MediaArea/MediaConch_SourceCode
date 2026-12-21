@@ -3,8 +3,27 @@
 
 export DH_VERBOSE=1
 
+# Qt6 dev packages only exist from Debian 12 (bookworm) onward (debian/control
+# build-depends on them with a Qt5 fallback for Debian 11/bullseye), so detect
+# at build time which flavour actually got installed.
+HAVE_QT6 := $(shell command -v qmake6 >/dev/null 2>&1 && echo yes)
+
+ifeq ($(HAVE_QT6),yes)
+QMAKE := qmake6
+QT_GUI_FLAGS :=
+else
+QMAKE := qmake
+QT_GUI_FLAGS := USE_WEBKIT=1
+export QT_SELECT=qt5
+endif
+
 export DEB_LDFLAGS_MAINT_APPEND = -Wl,-z,defs -Wl,--as-needed
-export QT_SELECT = qt5
+
+QMAKE_BUILDFLAGS = \
+	PREFIX=/usr QMAKE_STRIP=: \
+	QMAKE_CFLAGS_RELEASE="$(shell dpkg-buildflags --get CFLAGS) $(shell dpkg-buildflags --get CPPFLAGS)" \
+	QMAKE_CXXFLAGS_RELEASE="$(shell dpkg-buildflags --get CXXFLAGS) $(shell dpkg-buildflags --get CPPFLAGS)" \
+	QMAKE_LFLAGS_RELEASE="$(shell dpkg-buildflags --get LDFLAGS)"
 
 paths = \
 	Project/GNU/CLI/ \
@@ -24,7 +43,7 @@ override_dh_auto_configure:
 	dh_auto_configure -DProject/GNU/CLI
 	dh_auto_configure -DProject/GNU/Server
 	dh_auto_configure -DProject/GNU/Library
-	dh_auto_configure -DProject/Qt -- USE_WEBKIT=1
+	cd Project/Qt && $(QMAKE) $(QT_GUI_FLAGS) $(QMAKE_BUILDFLAGS)
 
 override_dh_auto_build:
 	$(call auto_build_cmd,dh_auto_build)

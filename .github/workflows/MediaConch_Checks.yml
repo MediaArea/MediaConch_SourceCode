@@ -20,7 +20,7 @@ jobs:
         run: |
           if [ "$RUNNER_OS" == "Linux" ]; then
             sudo apt-get update
-            sudo apt-get install -y zlib1g-dev libxml2-dev libxslt-dev libcurl4-gnutls-dev libsqlite3-dev libjansson-dev libevent-dev libxml2-utils qtbase5-dev qtwebengine5-dev qt5-qmake xmlstarlet ffmpeg sshpass
+            sudo apt-get install -y zlib1g-dev libxml2-dev libxslt-dev libcurl4-gnutls-dev libsqlite3-dev libjansson-dev libevent-dev libxml2-utils qt6-base-dev qt6-webengine-dev qmake6 xmlstarlet ffmpeg sshpass
             sudo curl -L http://stahlworks.com/dev/sfk/sfk-linux-64.exe -o /usr/local/bin/sfk
             sudo chmod +x /usr/local/bin/sfk
             pip --disable-pip-version-check install git+https://github.com/vi/mkvparse.git
@@ -90,7 +90,7 @@ jobs:
         run: |
           cd Project/Qt
           export PATH=/opt/homebrew/opt/qt/bin:$PATH
-          ./prepare -after QMAKE_APPLE_DEVICE_ARCHS=$(uname -m)
+          qmake6 -after QMAKE_APPLE_DEVICE_ARCHS=$(uname -m)
       - name: Build GUI
         run: |
           cd Project/Qt
