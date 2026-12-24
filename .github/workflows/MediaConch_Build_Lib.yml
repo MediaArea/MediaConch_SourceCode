@@ -8,13 +8,17 @@ jobs:
       matrix:
         library_type: [static, shared]
         os: [ubuntu-latest, macos-latest, windows-latest]
+        exclude:
+          # macOS jobs disabled: not enough macOS runners at GitHub (remove this entry for enabling them again)
+          - os: macos-latest
         include:
           - os: ubuntu-latest
             cmake_preset_name: conan-release
             conan_home: "/home/runner/.conan2"
-          - os: macos-latest
-            cmake_preset_name: conan-release
-            conan_home: "/Users/runner/.conan2"
+          # macOS jobs disabled: not enough macOS runners at GitHub (uncomment for enabling them again)
+          # - os: macos-latest
+          #   cmake_preset_name: conan-release
+          #   conan_home: "/Users/runner/.conan2"
           - os: windows-latest
             cmake_preset_name: conan-default
             conan_home: "C:/Users/runneradmin/.conan2"
