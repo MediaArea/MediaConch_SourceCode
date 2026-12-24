@@ -121,6 +121,8 @@ public:
     int             create_policy_from_mi(const std::string& report);
     XsltPolicyRule* get_policy_rule(int id, std::string& err);
     int             get_final_xslt(std::string& xslt, const std::map<std::string, std::string>& opts);
+    // Policy for the XSLT checker: rules about values renamed by MediaInfoLib are expanded to old and new values (the native checker does it itself)
+    int             dump_schema_for_check(std::string& data);
     int             delete_policy_rule(int rule_id, std::string& err);
 
     //TODO
@@ -129,6 +131,8 @@ public:
 private:
 
     XsltPolicy& operator=(const XsltPolicy&);
+
+    bool      normalize_for_check;
 
     xmlDocPtr create_doc();
     int       import_schema_from_doc(xmlDocPtr doc, const std::string& filename);
@@ -146,6 +150,7 @@ private:
     int write_nodes_children(xmlNodePtr node, XsltPolicy *current);
     int create_node_policy_child(xmlNodePtr& node, XsltPolicy *current);
     int create_node_rule_child(xmlNodePtr& node, XsltPolicyRule *current);
+    int create_node_rule_child_for_check(xmlNodePtr& node, XsltPolicyRule *current);
 
     //create policy from mi
     int find_media_track_node(xmlNodePtr node);
