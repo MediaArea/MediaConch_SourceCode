@@ -35,6 +35,12 @@
 
 %global build_lib 1
 
+%if 0%{?suse_version} > 1599 || 0%{?mageia} || 0%{?rhel} > 9 || 0%{?fedora_version}
+%global qt6_gui 1
+%else
+%global qt6_gui 0
+%endif
+
 Name:           mediaconch
 Version:        %{mediaconch_version}
 Release:        1
@@ -44,7 +50,7 @@ Group:          Applications/Multimedia
 License:        BSD-2-Clause
 URL:            http://MediaArea.net/MediaConch
 Packager:       MediaArea.net SARL <info@mediaarea.net>
-Source0:        %{name}_%{version}.tar.gz
+Source0:        %{name}_%{version}.tar.xz
 
 Requires:       %{libzen_name}%{?_isa} >= %{libzen_version}
 Requires:       %{libmediainfo_name}%{?_isa} >= %{libmediainfo_version}
@@ -101,11 +107,14 @@ BuildRequires:  python3-devel
 
 # GUI dependencies
 %if 0%{?build_gui}
+%if %{qt6_gui}
+BuildRequires:  pkgconfig(Qt6Widgets)
+BuildRequires:  pkgconfig(Qt6WebEngineWidgets)
+BuildRequires:  pkgconfig(Qt6WebChannel)
+%else
 %if 0%{?fedora_version}
 BuildRequires:  pkgconfig(Qt5)
 BuildRequires:  pkgconfig(Qt5WebEngine)
-BuildRequires:  desktop-file-utils
-BuildRequires:  libappstream-glib
 %else
 %if 0%{?suse_version}
 %if 0%{?suse_version} >= 1500
@@ -113,12 +122,19 @@ BuildRequires: libqt5-qtwebengine-devel
 %else
 BuildRequires:  libQtWebKit-devel
 %endif
-BuildRequires:  update-desktop-files
 %else
 %if 0%{?mageia}
 BuildRequires:  %{mageia_libname}qt5webengine-devel
 %endif
 %endif
+%endif
+%endif
+%if 0%{?fedora_version}
+BuildRequires:  desktop-file-utils
+BuildRequires:  libappstream-glib
+%endif
+%if 0%{?suse_version}
+BuildRequires:  update-desktop-files
 %endif
 %endif # GUI
 
@@ -231,15 +247,15 @@ popd
 
 %if 0%{?build_gui}
 pushd Project/Qt
-    %if 0%{?fedora}
-        %{qmake_qt5}
+    %if %{qt6_gui}
+        QMAKE=qmake6
     %else
-        chmod u+x prepare
-        %if 0%{?suse_version} && ! 0%{?is_opensuse}
-            ./prepare NO_JANSSON=yes
-        %else
-            ./prepare
-        %endif
+        QMAKE=qmake-qt5
+    %endif
+    %if 0%{?suse_version} && ! 0%{?is_opensuse}
+        $QMAKE NO_JANSSON=yes
+    %else
+        $QMAKE
     %endif
 popd
 %endif # GUI
@@ -455,7 +471,5 @@ fi
 %endif # GUI
 
 %changelog
-* Mon May 25 2015 MediaArea.net SARL <info@mediaarea.net> - %{mediaconch_version}
-- See History.txt for more info and real dates
 
 # Contributor: Vascom, vascom2@gmail.com"
