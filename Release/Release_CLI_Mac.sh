@@ -23,19 +23,25 @@ rm -f "${release_directory}/MediaConch_CLI_${version}_Mac.dmg"
 #-----------------------------------------------------------------------
 # Build dependencies and MediaConch CLI
 pushd "${workspace_directory}"
-    ./CLI_Compile.sh --enable-arch x86_64 --enable-arch arm64
-popd
+    ./CLI_Compile.sh --enable-arch-x86_64 --enable-arch-arm64
 
-pushd "${release_directory}/../Project/GNU/CLI"
-    binary=".libs/mediaconch"
-    if [[ ! -f "${binary}" ]]; then
-        binary="mediaconch"
-    fi
+    binary="${release_directory}/../Project/GNU/CLI/mediaconch"
+
     architectures="$(lipo -archs "${binary}")"
-    if [[ "${architectures}" != *x86_64* || "${architectures}" != *arm64* ]]; then
-        echo "Error: ${binary} is not universal (architectures: ${architectures})" >&2
-        exit 1
-    fi
+    case " ${architectures} " in
+        *" x86_64 "*) ;;
+        *)
+            echo "error: ${binary} has no x86_64 architecture" >&2
+            exit 1
+            ;;
+    esac
+    case " ${architectures} " in
+        *" arm64 "*) ;;
+        *)
+            echo "error: ${binary} has no arm64 architecture" >&2
+            exit 1
+            ;;
+    esac
 popd
 
 #-----------------------------------------------------------------------

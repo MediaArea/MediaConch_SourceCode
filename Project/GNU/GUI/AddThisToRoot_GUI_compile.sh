@@ -289,11 +289,21 @@ cd $Home
 ##################################################################
 # Configure MediaConch
 
-if test -e MediaConch/Project/Qt/prepare; then
+if test -e MediaConch/Project/Qt/MediaConch.pro; then
     cd MediaConch/Project/Qt/
     test -e Makefile && rm Makefile
-    chmod +x prepare
-    ./prepare STATIC_LIBS=1
+    if command -v qmake6 >/dev/null 2>&1; then
+        qmake6 STATIC_LIBS=1
+    elif command -v qmake-qt6 >/dev/null 2>&1; then
+        qmake-qt6 STATIC_LIBS=1
+    elif command -v qmake >/dev/null 2>&1; then
+        qmake STATIC_LIBS=1
+    elif command -v qmake-qt5 >/dev/null 2>&1; then
+        qmake-qt5 STATIC_LIBS=1
+    else
+        echo qmake not found, please install Qt development package
+        exit
+    fi
     if test ! -e Makefile; then
         echo "Problem while configuring MediaConch (GUI)"
         exit

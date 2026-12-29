@@ -8,12 +8,12 @@ pkgrel=1
 pkgdesc="Implementation checker and policy checker for video and audio files"
 url="http://MediaArea.net/MediaConch"
 license=('BSD-2-Clause')
-source=(${pkgname}_${pkgver}.orig.tar.xz)
-md5sums=('00000000000000000000000000000000')
+source=(${pkgname}_${pkgver}.tar.xz)
+sha256sums=('SKIP')
 arch=('i686' 'x86_64')
 
 # Buildtime dependencies for all packages need to be listed here
-makedepends=('desktop-file-utils' 'libxml2' 'libxslt' 'sqlite' 'libevent' 'qt5-base' 'qt5-webengine' 'libzen>=0.4.41' 'libmediainfo>=25.04')
+makedepends=('desktop-file-utils' 'libxml2' 'libxslt' 'sqlite' 'libevent' 'qt6-base' 'qt6-webengine' 'libzen>=0.4.41' 'libmediainfo>=25.04')
 # OBS don't provide jansson
 #makedepends=(${makedepends[@]} jansson)
 
@@ -32,8 +32,7 @@ prepare() {
     ./configure --prefix=/usr --without-jansson
 
     cd "${srcdir}"/MediaConch/Project/Qt
-    chmod u+x prepare
-    ./prepare NO_JANSSON=yes USE_WEBENGINE=yes
+    qmake6 NO_JANSSON=yes USE_WEBENGINE=yes
 }
 
 build() {
@@ -82,7 +81,7 @@ package_mediaconch-server() {
 
 package_mediaconch-gui() {
     pkgdesc="${pkgdesc} (GUI)"
-    depends=('libxml2' 'libxslt' 'sqlite' 'libevent' 'qt5-base' 'qt5-webkit' 'libzen>=0.4.41' 'libmediainfo>=25.04')
+    depends=('libxml2' 'libxslt' 'sqlite' 'libevent' 'qt6-base' 'qt6-webengine' 'libzen>=0.4.41' 'libmediainfo>=25.04')
 
     cd "${srcdir}"/MediaConch
     install -D -m 0755 Project/Qt/mediaconch-gui "${pkgdir}"/usr/bin/mediaconch-gui
