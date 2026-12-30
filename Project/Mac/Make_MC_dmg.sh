@@ -45,9 +45,7 @@ echo
 echo ========== Create the package ==========
 echo
 
-if [ "${KIND}" != "Server" ]; then
-    cp -R "Skel/${KIND}" "${FILES}"
-fi
+cp -R "Skel/${KIND}" "${FILES}"
 mkdir -p "${FILES}/.background"
 cp ../../License.html "${FILES}"
 cp Logo_White.icns "${FILES}/.background"
