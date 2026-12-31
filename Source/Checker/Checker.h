@@ -140,6 +140,8 @@ private:
     };
 
     RuleElement* parse_rule(tfsxml::tfsxml_string& tfsxml_priv);
+    void finalize_rule(RuleElement* rule);
+    Element* expand_renamed_values(RuleElement* rule);
     PolicyElement* parse_policy(tfsxml::tfsxml_string& tfsxml_priv);
     void parse_node(tfsxml::tfsxml_string& tfsxml_priv, std::vector<RuleElement*> rules, std::vector<RuleElement*> sources, size_t level);
 
