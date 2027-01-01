@@ -1,0 +1,6 @@
+include README.md
+include LICENSE
+recursive-include mediaconch/linux *
+recursive-include mediaconch/darwin *
+recursive-include mediaconch/windows *
+

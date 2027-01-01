@@ -91,6 +91,7 @@ files_dot=(
     "${release_directory}/../Source/Common/Version.h"
     "${release_directory}/../Project/Mac/Info-ns.plist"
     "${release_directory}/../Project/Mac/Info.plist"
+    "${release_directory}/../Project/PyPI/setup.py"
     "${release_directory}/../Source/Install/MediaConch_GUI_Windows.nsi"
 )
 
