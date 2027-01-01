@@ -237,8 +237,32 @@ unix:exists(../../../MediaInfoLib/Project/GNU/Library/libmediainfo-config) {
     LIBS += $$system(pkg-config --libs libmediainfo)
 }else:win32 {
     INCLUDEPATH                     += ../../../MediaInfoLib/Source
-    contains(QT_ARCH, i386): LIBS   += $${_PRO_FILE_PWD_}/../../../MediaInfoLib/Project/MSVC2022/Win32/Release/MediaInfo-Static.lib
-    contains(QT_ARCH, x86_64): LIBS += $${_PRO_FILE_PWD_}/../../../MediaInfoLib/Project/MSVC2022/x64/Release/MediaInfo-Static.lib
+    contains(QT_ARCH, i386) {
+        LIBS += $${_PRO_FILE_PWD_}/../../../MediaInfoLib/Project/MSVC2022/Win32/Release/MediaInfo-Static.lib
+        # Brotli (Brotli-compressed boxes), linked by the static MediaInfoLib when the brotli folder is next to MediaConch
+        exists(../../../brotli/Project/MSVC2022/Win32/Release/brotlidec.lib) {
+            INCLUDEPATH += ../../../brotli/c/include
+            LIBS += $$PWD/../../../brotli/Project/MSVC2022/Win32/Release/brotlicommon.lib
+            LIBS += $$PWD/../../../brotli/Project/MSVC2022/Win32/Release/brotlidec.lib
+        } else:exists(../../../MediaInfoLib/Project/MSVC2022/Win32/Release/brotlidec.lib) {
+            INCLUDEPATH += ../../../brotli/c/include
+            LIBS += $$PWD/../../../MediaInfoLib/Project/MSVC2022/Win32/Release/brotlicommon.lib
+            LIBS += $$PWD/../../../MediaInfoLib/Project/MSVC2022/Win32/Release/brotlidec.lib
+        }
+    }
+    contains(QT_ARCH, x86_64) {
+        LIBS += $${_PRO_FILE_PWD_}/../../../MediaInfoLib/Project/MSVC2022/x64/Release/MediaInfo-Static.lib
+        # Brotli (Brotli-compressed boxes), linked by the static MediaInfoLib when the brotli folder is next to MediaConch
+        exists(../../../brotli/Project/MSVC2022/x64/Release/brotlidec.lib) {
+            INCLUDEPATH += ../../../brotli/c/include
+            LIBS += $$PWD/../../../brotli/Project/MSVC2022/x64/Release/brotlicommon.lib
+            LIBS += $$PWD/../../../brotli/Project/MSVC2022/x64/Release/brotlidec.lib
+        } else:exists(../../../MediaInfoLib/Project/MSVC2022/x64/Release/brotlidec.lib) {
+            INCLUDEPATH += ../../../brotli/c/include
+            LIBS += $$PWD/../../../MediaInfoLib/Project/MSVC2022/x64/Release/brotlicommon.lib
+            LIBS += $$PWD/../../../MediaInfoLib/Project/MSVC2022/x64/Release/brotlidec.lib
+        }
+    }
 }
 
 unix:exists(../../../ZenLib/Project/GNU/Library/libzen-config) {

@@ -13,7 +13,7 @@ sha256sums=('SKIP')
 arch=('i686' 'x86_64')
 
 # Buildtime dependencies for all packages need to be listed here
-makedepends=('desktop-file-utils' 'libxml2' 'libxslt' 'sqlite' 'libevent' 'qt6-base' 'qt6-webengine' 'libzen>=0.4.41' 'libmediainfo>=25.04')
+makedepends=('desktop-file-utils' 'libxml2' 'libxslt' 'sqlite' 'libevent' 'qt6-base' 'qt6-webengine' 'brotli' 'libzen>=0.4.41' 'libmediainfo>=25.04')
 # OBS don't provide jansson
 #makedepends=(${makedepends[@]} jansson)
 

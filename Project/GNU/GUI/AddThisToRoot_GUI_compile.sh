@@ -51,6 +51,31 @@ if [ "$OS" = "mac" ] ; then
 fi
 
 ##################################################################
+# Compile Brotli (Brotli-compressed boxes), from the brotli directory next to MediaConch
+
+Brotli_Options=""
+if test -d "$Home/brotli"; then
+    rm -rf "$Home/brotli/build"
+
+    Brotli_CMake_Options=""
+    if [ "$OS" = "mac" ]; then
+        Brotli_CMake_Options="-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0"
+    fi
+
+    cmake -S "$Home/brotli" -B "$Home/brotli/build" -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF -DBROTLI_BUILD_TOOLS=OFF -DBROTLI_DISABLE_TESTS=ON $Brotli_CMake_Options \
+          -DCMAKE_INSTALL_PREFIX="$Home/brotli/build/output" -DCMAKE_INSTALL_LIBDIR=lib
+    cmake --build "$Home/brotli/build" --target install
+    if test -e "$Home/brotli/build/output/lib/libbrotlidec.a"; then
+        Brotli_Options="--with-brotli"
+        PKG_CONFIG_PATH="$Home/brotli/build/output/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+        export PKG_CONFIG_PATH
+    else
+        echo Problem while compiling Brotli
+        exit
+    fi
+fi
+
+##################################################################
 # Configure zlib
 
 if test -e Shared/Source/zlib/configure; then
@@ -202,9 +227,9 @@ if test -e MediaInfoLib/Project/GNU/Library/configure; then
     test -e Makefile && rm Makefile
     chmod +x configure
     if [ "$OS" = "mac" ]; then
-        ./configure --enable-static --disable-shared $MacOptions --with-libcurl=runtime $*
+        ./configure --enable-static --disable-shared $MacOptions --with-libcurl=runtime $Brotli_Options $*
     else
-        ./configure --enable-static --disable-shared --with-libcurl=runtime $*
+        ./configure --enable-static --disable-shared --with-libcurl=runtime $Brotli_Options $*
     fi
     if test ! -e Makefile; then
         echo Problem while configuring MediaInfoLib
@@ -346,4 +371,4 @@ cd $Home
 
 echo "MediaConch executable is MediaConch/Project/Qt/$BINARY"
 
-unset -v Home ZenLib_Options MacOptions OS BINARY
+unset -v Home ZenLib_Options MacOptions OS BINARY Brotli_Options

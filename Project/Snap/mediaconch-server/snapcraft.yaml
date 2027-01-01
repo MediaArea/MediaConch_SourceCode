@@ -50,6 +50,7 @@ parts:
       - libjansson-dev
       - libcurl4-openssl-dev
     stage-packages:
+      - libbrotli1
       - libcurl4t64
       - libmms0
       - libjansson4
@@ -73,7 +74,9 @@ parts:
       - --disable-static
       - --with-libcurl
       - --with-libmms
+      - --with-brotli
     build-packages:
+      - libbrotli-dev
       - libcurl4-openssl-dev
       - libmms-dev
       - zlib1g-dev

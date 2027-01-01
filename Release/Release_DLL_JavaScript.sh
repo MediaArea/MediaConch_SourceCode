@@ -49,8 +49,28 @@ pushd "${release_directory}/"
             -DMEDIAINFO_READER_NO \
             -DMEDIAINFO_REFERENCES_NO"
 
+            Brotli_Options="--without-brotli"
+            if [ -e brotli ]; then
+                pushd brotli
+                    rm -rf build
+                    emcmake cmake -S . -B build -DCMAKE_BUILD_TYPE=MinSizeRel -DBUILD_SHARED_LIBS=OFF -DBROTLI_BUILD_TOOLS=OFF -DBROTLI_DISABLE_TESTS=ON \
+                          -DCMAKE_INSTALL_PREFIX="$PWD/build/output" -DCMAKE_INSTALL_LIBDIR=lib
+                    cmake --build build --target install
+                popd
+                if [ -e brotli/build/output/lib/libbrotlidec.a ] ; then
+                    # emconfigure replaces PKG_CONFIG_PATH with EM_PKG_CONFIG_PATH
+                    EM_PKG_CONFIG_PATH="$PWD/brotli/build/output/lib/pkgconfig"
+                    export EM_PKG_CONFIG_PATH
+                    Brotli_Options="--with-brotli"
+                    Brotli_Libs="$PWD/brotli/build/output/lib/libbrotlidec.a $PWD/brotli/build/output/lib/libbrotlicommon.a"
+                else
+                    echo Problem while compiling Brotli
+                    exit 1
+                fi
+            fi
+
             pushd libxml2
-                emconfigure ./configure --without-python --without-threads --without-modules --without-iconv --without-ftp --without-http --without-c14n --without-catalog --with-xpath --without-xptr --without-xinclude --without-iconv --without-icu --without-iso8859x --without-zlib --without-lzma --without-mem_debug --without-run_debug --without-regexps --with-tree --without-writer --with-pattern --with-push --without-valid --with-sax1 --without-legacy --with-output --with-schemas --with-schematron --enable-static --disable-shared || { cat config.log; exit 1; }
+                emconfigure ./configure --without-python --without-threads --without-modules --without-iconv --without-ftp --without-http --without-c14n --without-catalog --with-xpath --without-xptr --without-xinclude --without-iconv --without-icu --without-iso8859x --without-zlib --without-lzma --without-mem_debug --without-run_debug --without-regexps --with-tree --without-writer --with-pattern --with-push --without-valid --with-sax1 --without-legacy --with-output --with-schemas --with-schematron --enable-static --disable-shared
                 emmake make
             popd
 
@@ -60,19 +80,19 @@ pushd "${release_directory}/"
             popd
 
             pushd MediaInfoLib/Project/GNU/Library
-                emconfigure ./configure --host=le32-unknown-nacl --enable-static --disable-shared --disable-dll CFLAGS="$CFLAGS $MediaInfoLib_CFLAGS" CXXFLAGS="$CXXFLAGS $MediaInfoLib_CXXFLAGS"
+                emconfigure ./configure --host=le32-unknown-nacl --enable-static --disable-shared --disable-dll $Brotli_Options CFLAGS="$CFLAGS $MediaInfoLib_CFLAGS" CXXFLAGS="$CXXFLAGS $MediaInfoLib_CXXFLAGS"
                 emmake make
 
                 em++ $CXXFLAGS $MediaInfoLib_CXXFLAGS --bind -c ../../../Source/MediaInfoDLL/MediaInfoJS.cpp -o MediaInfoJS.o
 
                 em++ -s WASM=0 $CXXFLAGS $MediaInfoLib_CXXFLAGS -s TOTAL_MEMORY=134217728 -s NO_FILESYSTEM=1 -s MODULARIZE=1 --closure 0 \
-                     --bind MediaInfoJS.o .libs/libmediainfo.a ../../../../ZenLib/Project/GNU/Library/.libs/libzen.a \
+                     --bind MediaInfoJS.o .libs/libmediainfo.a ../../../../ZenLib/Project/GNU/Library/.libs/libzen.a $Brotli_Libs \
                      --post-js ../../../Source/Resource/JavaScript/Post.js \
                      -s EXPORT_NAME="'MediaInfoLib'" \
                      -o MediaInfo.js
 
                 em++ -s WASM=1 $CXXFLAGS $MediaInfoLib_CXXFLAGS -s TOTAL_MEMORY=134217728 -s NO_FILESYSTEM=1 -s MODULARIZE=1 --closure 0 \
-                     --bind MediaInfoJS.o .libs/libmediainfo.a ../../../../ZenLib/Project/GNU/Library/.libs/libzen.a \
+                     --bind MediaInfoJS.o .libs/libmediainfo.a ../../../../ZenLib/Project/GNU/Library/.libs/libzen.a $Brotli_Libs \
                      --post-js ../../../Source/Resource/JavaScript/Post.js \
                      -s EXPORT_NAME="'MediaInfoLib'" \
                      -o MediaInfoWasm.js
