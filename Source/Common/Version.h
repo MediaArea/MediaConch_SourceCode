@@ -9,6 +9,6 @@
 #define VersionH
 //---------------------------------------------------------------------------
 
-#define MEDIACONCH_VERSION "25.04"
+#define MEDIACONCH_VERSION "26.12"
 
 #endif

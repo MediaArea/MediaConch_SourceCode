@@ -1,6 +1,6 @@
-%global mediaconch_version          25.04
-%global libmediainfo_version        25.04
-%global libzen_version              0.4.41
+%global mediaconch_version          26.12
+%global libmediainfo_version        26.12
+%global libzen_version              0.4.42
 
 %if 0%{?fedora_version} || 0%{?rhel}
 %global libmediaconch_name libmediaconch
