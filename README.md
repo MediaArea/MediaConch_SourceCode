@@ -109,6 +109,7 @@ http://download.qt.io/archive/qt/5.3/5.3.2/qt-opensource-mac-x64-clang-5.3.2.dmg
 * zlib
 * libxml2
 * libxslt
+* brotli (optional, for Brotli-compressed boxes of JPEG XL files, used by MediaInfoLib)
 
 *GUI only dependencies*
 

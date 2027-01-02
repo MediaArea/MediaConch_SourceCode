@@ -23,6 +23,7 @@ pushd "${temp_directory}"
     mkdir deps_raw
 
     git clone --depth 1 https://github.com/MediaArea/zlib.git deps_raw/zlib
+    git clone --depth 1 https://github.com/MediaArea/brotli.git deps_raw/brotli
     git clone --depth 1 https://github.com/MediaArea/libxml2.git deps_raw/libxml2
     git clone --depth 1 https://github.com/MediaArea/libxslt.git deps_raw/libxslt
     git clone --depth 1 https://github.com/MediaArea/jansson.git deps_raw/jansson
@@ -43,11 +44,15 @@ pushd "${temp_directory}"
     fi
 
     # Remove what is not wanted from all dependencies
-    for dep in zlib libxml2 libxslt jansson libevent sqlite ZenLib MediaInfoLib ; do
+    for dep in zlib brotli libxml2 libxslt jansson libevent sqlite ZenLib MediaInfoLib ; do
         rm -rf "deps_raw/${dep}/.git"*
     done
     rm -rf deps_raw/ZenLib/debian deps_raw/ZenLib/Project/OBS
     rm -rf deps_raw/MediaInfoLib/debian deps_raw/MediaInfoLib/Project/OBS
+
+    # Brotli: C sources, project files and man pages only
+    find deps_raw/brotli -mindepth 1 -maxdepth 1 ! -name c ! -name Project ! -name CMakeLists.txt ! -name LICENSE ! -name README.md ! -name docs ! -name scripts ! -name tests -exec rm -rf {} +
+    rm -rf deps_raw/brotli/tests/testdata
 
     # Unix dependencies (autotools and shared zlib)
     cp -a deps_raw deps_unix
@@ -87,7 +92,7 @@ popd
 
 copy_deps() {
     local destination="$1"
-    for dep in ZenLib MediaInfoLib Shared libxml2 libxslt jansson libevent sqlite ; do
+    for dep in brotli ZenLib MediaInfoLib Shared libxml2 libxslt jansson libevent sqlite ; do
         cp -a "${temp_directory}/deps_unix/${dep}" "${destination}/"
     done
 }
@@ -272,7 +277,7 @@ popd
 pushd "${temp_directory}"
     mkdir mediaconch_AllInclusive
     cp -a "${release_directory}/.." mediaconch_AllInclusive/MediaConch
-    for dep in ZenLib MediaInfoLib zlib libxml2 libxslt jansson libevent ; do
+    for dep in ZenLib MediaInfoLib brotli zlib libxml2 libxslt jansson libevent ; do
         cp -a "deps_raw/${dep}" mediaconch_AllInclusive/
     done
 

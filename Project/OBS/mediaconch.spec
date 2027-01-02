@@ -57,12 +57,20 @@ Requires:       %{libmediainfo_name}%{?_isa} >= %{libmediainfo_version}
 
 Prefix:         %{_prefix}
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root
+# Brotli (Brotli-compressed boxes) where the distribution has its development package
+%if 0%{?fedora} >= 28 || 0%{?rhel} >= 8 || 0%{?suse_version} >= 1500 || 0%{?mageia}
+%global with_brotli 1
+%endif
+
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig
 BuildRequires:  libmediainfo-devel >= %{libmediainfo_version}
 BuildRequires:  libzen-devel >= %{libzen_version}
 BuildRequires:  pkgconfig
 BuildRequires:  zlib-devel
+%if 0%{?with_brotli}
+BuildRequires:  pkgconfig(libbrotlidec)
+%endif
 BuildRequires:  libtool
 BuildRequires:  automake
 BuildRequires:  autoconf
@@ -191,6 +199,9 @@ This package includes the library.
 Summary:    Implementation checker and policy checker for video and audio files (development files)
 Group:      Development/Libraries
 Requires:   %{libmediainfo_name}%{?_isa} = %{version}
+%if 0%{?with_brotli}
+Requires:       pkgconfig(libbrotlidec)
+%endif
 
 %description -n libmediaconch-devel
 MediaConch is an implementation checker, policy checker, reporter,
