@@ -2,7 +2,7 @@ base: core24
 
 name: mediaconch-server
 title: MediaConch Server
-version: '25.04'
+version: '26.12'
 summary: Implementation checker and policy checker for video and audio files (Server)
 description: |
   MediaConch is an implementation checker, policy checker, reporter,

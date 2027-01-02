@@ -5,7 +5,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setuptools.setup(
     name="mediaconch",
-    version="25.04",
+    version="26.12",
     license='BSD-2-Clause',
     author="MediaArea.Net",
     author_email="info@mediaarea.net",

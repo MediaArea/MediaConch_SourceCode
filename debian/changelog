@@ -1,3 +1,10 @@
+mediaconch (26.12-1) stable; urgency=medium
+
+  * Update to version 26.12
+  * See History.txt for more info
+
+ -- MediaArea CI <info@mediaarea.net>  Sat, 02 Jan 2027 00:35:39 +0000
+
 mediaconch (25.04-1) unstable; urgency=low
 
   * See History.txt for more info and real dates

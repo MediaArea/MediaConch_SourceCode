@@ -2,7 +2,7 @@ base: core24
 
 name: mediaconch
 title: MediaConch CLI
-version: '25.04'
+version: '26.12'
 summary: Implementation checker and policy checker for video and audio files (CLI)
 description: |
   MediaConch is an implementation checker, policy checker, reporter,
